@@ -69,14 +69,16 @@ func markItemForRetry(item *Item, retryStatus ItemStatus, reason ItemReasonCode,
 	item.Reason = reason
 }
 
-// setItemForRetry はエラーをログに出し、アイテムを retryStatus (リトライ上限に達した場合は processed) に更新するヘルパー関数
-// エラー処理の共通化により、コードの重複を避け、保守性を向上させる
-func (b *MICSummaryBot) setItemForRetry(ctx context.Context, item *Item, retryStatus ItemStatus, reason ItemReasonCode, originalErr error, logMsg string) {
-	pkgLogger.Error(logMsg, "url", item.URL, "error", originalErr)
+// setItemForRetry は失敗を WARN ログに出し、アイテムを retryStatus (リトライ上限に達した場合は processed) に更新するヘルパー関数
+// 再試行に回す失敗はまだ投稿の可能性が残っているため WARN とし、ERROR ログは投稿されないことが確定した時 (リトライ上限超過) のみ出す。
+// 失敗はここで処理済みとして扱うため、DBの更新に失敗した場合のみエラーを返す
+func (b *MICSummaryBot) setItemForRetry(ctx context.Context, item *Item, retryStatus ItemStatus, reason ItemReasonCode, originalErr error, logMsg string) error {
+	pkgLogger.Warn(logMsg, "url", item.URL, "retry_count", item.RetryCount, "error", originalErr)
 	markItemForRetry(item, retryStatus, reason, b.config.Database.MaxDeferredRetryCount)
-	if updateErr := b.itemRepository.Update(ctx, item); updateErr != nil {
-		pkgLogger.Error("Failed to update item status after processing error", "url", item.URL, "original_error_context", logMsg, "update_error", updateErr)
+	if err := b.itemRepository.Update(ctx, item); err != nil {
+		return fmt.Errorf("failed to update item status after %q: %w", logMsg, err)
 	}
+	return nil
 }
 
 func (b *MICSummaryBot) RefreshFeedItems(ctx context.Context) error {
@@ -126,23 +128,20 @@ func (b *MICSummaryBot) PostSummary(ctx context.Context) (err error) {
 	pkgLogger.Debug("Starting HTML parsing", "url", item.URL)
 	htmlAndDocs, err := GetHTMLSummary(item.URL)
 	if err != nil {
-		b.setItemForRetry(ctx, item, StatusPending, ReasonDownloadFailed, err, "Failed to parse HTML")
-		return fmt.Errorf("failed to parse html: %w", err)
+		return b.setItemForRetry(ctx, item, StatusPending, ReasonDownloadFailed, err, "Failed to parse HTML")
 	}
 	pkgLogger.Debug("HTML parsing completed successfully", "url", item.URL)
 
 	pkgLogger.Debug("Starting document summarization", "url", item.URL)
 	summary, err := b.genAIClient.SummarizeDocument(htmlAndDocs, b.config.Gemini.SummarizingPrompt)
 	if err != nil {
-		b.setItemForRetry(ctx, item, StatusPending, ReasonAPIFailed, err, "Failed to summarize content")
-		return fmt.Errorf("failed to summarize content: %w", err)
+		return b.setItemForRetry(ctx, item, StatusPending, ReasonAPIFailed, err, "Failed to summarize content")
 	}
 	pkgLogger.Debug("Document summarization completed", "url", item.URL)
 
 	pkgLogger.Debug("Starting Mastodon post", "url", item.URL)
 	if err := b.mastodonClient.PostSummary(ctx, *item, summary); err != nil {
-		b.setItemForRetry(ctx, item, StatusPending, ReasonAPIFailed, err, "Failed to post to Mastodon")
-		return fmt.Errorf("failed to post to mastodon: %w", err)
+		return b.setItemForRetry(ctx, item, StatusPending, ReasonAPIFailed, err, "Failed to post to Mastodon")
 	}
 	pkgLogger.Debug("Mastodon post completed successfully", "url", item.URL)
 
@@ -180,14 +179,12 @@ func (b *MICSummaryBot) ScreenItem(ctx context.Context) (err error) {
 
 	htmlAndDocs, err := GetHTMLSummary(item.URL)
 	if err != nil {
-		b.setItemForRetry(ctx, item, StatusDeferred, ReasonDownloadFailed, err, "Failed to parse HTML")
-		return fmt.Errorf("failed to parse html: %w", err)
+		return b.setItemForRetry(ctx, item, StatusDeferred, ReasonDownloadFailed, err, "Failed to parse HTML")
 	}
 
 	screeningResult, err := b.genAIClient.IsWorthSummarizing(htmlAndDocs, b.config.Gemini.ScreeningPrompt)
 	if err != nil {
-		b.setItemForRetry(ctx, item, StatusDeferred, ReasonAPIFailed, err, "Failed to screen item")
-		return fmt.Errorf("failed to screen item: %w", err)
+		return b.setItemForRetry(ctx, item, StatusDeferred, ReasonAPIFailed, err, "Failed to screen item")
 	}
 	pkgLogger.Info("Item screening result", "url", item.URL, "result", screeningResult.FinalResult)
 
@@ -215,8 +212,7 @@ func (b *MICSummaryBot) ScreenItem(ctx context.Context) (err error) {
 		// スキーマに反する値や空文字が返った場合、unprocessed のまま残すと同じアイテムが毎回選ばれ
 		// 後続のアイテムが判定されなくなるため、deferred にしてリトライ上限の仕組みに乗せる
 		unexpectedResultErr := fmt.Errorf("unexpected screening result: %q", screeningResult.FinalResult)
-		b.setItemForRetry(ctx, item, StatusDeferred, ReasonAPIFailed, unexpectedResultErr, "Unexpected screening result")
-		return unexpectedResultErr
+		return b.setItemForRetry(ctx, item, StatusDeferred, ReasonAPIFailed, unexpectedResultErr, "Unexpected screening result")
 	}
 
 	return nil

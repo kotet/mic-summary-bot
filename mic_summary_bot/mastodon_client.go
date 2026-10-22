@@ -57,7 +57,7 @@ func (c *MastodonClient) PostSummary(ctx context.Context, task Item, summary Sum
 		URL:     task.URL,
 	})
 	if err != nil {
-		pkgLogger.Error("Failed to execute template", "error", err)
+		pkgLogger.Warn("Failed to execute template", "error", err)
 		return err
 	}
 	status := buf.String()
@@ -66,7 +66,7 @@ func (c *MastodonClient) PostSummary(ctx context.Context, task Item, summary Sum
 	// On posting error, the current post is skipped.
 	s, err := c.client.PostStatus(ctx, &mastodon.Toot{Status: status, Visibility: mastodon.VisibilityUnlisted})
 	if err != nil {
-		pkgLogger.Error("Failed to post to Mastodon", "error", err)
+		pkgLogger.Warn("Failed to post to Mastodon", "error", err)
 		return err
 	}
 	pkgLogger.Info("Successfully posted to Mastodon", "url", s.URL)
