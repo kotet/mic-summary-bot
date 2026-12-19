@@ -1,0 +1,47 @@
+# mic-summary-bot（Pi Agent）の設定例です。config.yaml にコピーして編集してください。
+# 省略した項目には、ここに書かれている値と同じ既定値が使われます（mastodon.instance_url と
+# mastodon.access_token は必須です）。
+
+# 処理サイクルの実行間隔（分）
+interval_minutes: 5
+
+feed:
+  url: "https://www.soumu.go.jp/news.rdf"
+
+database:
+  path: "./data/mic.db"
+
+git:
+  # キューブランチを clone したディレクトリ（README の「セットアップ」参照）
+  workdir: "./data/queue"
+  remote: "origin"
+  branch: "claude/mic-queue"
+  author_name: "mic-summary-bot"
+  author_email: "mic-summary-bot@users.noreply.github.com"
+
+queue:
+  # キューファイルに含める、判定の参考用の直近アイテムのタイトル数
+  recent_titles_count: 5
+  # not_ready / error の結果を受けてキューに投入し直す回数の上限（初回を含む）
+  max_attempts: 4
+  # 再投入までの待ち時間
+  retry_delay: "3h"
+  # queued のままこの時間を超えたアイテムを警告する
+  stale_hours: 24
+
+mastodon:
+  instance_url: "https://mastodon.example"
+  # ${VAR} で環境変数を参照できます
+  access_token: "${MASTODON_ACCESS_TOKEN}"
+  # public / unlisted / private / direct
+  visibility: "unlisted"
+  # 投稿の最大文字数（URL は23文字として数えます）
+  max_characters: 500
+  # 投稿に失敗したときの試行回数の上限
+  max_post_attempts: 3
+  # 投稿の末尾に付ける文言（空なら付けません）
+  footer: "AI（Claude）による自動要約です。内容は原文でご確認ください。"
+
+log:
+  # debug / info / warn / error
+  level: "info"

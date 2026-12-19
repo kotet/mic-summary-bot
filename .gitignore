@@ -7,7 +7,6 @@
 *.dll
 *.so
 *.dylib
-examples-bot
 
 # Test binary, built with `go test -c`
 *.test
@@ -30,3 +29,6 @@ go.work.sum
 data/
 
 config.yaml
+# build outputs
+/mic-summary-bot
+/mic-summary-bot-armv6
