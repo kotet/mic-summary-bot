@@ -6,12 +6,17 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/mattn/go-mastodon"
 
 	"github.com/kotet/mic-summary-bot/internal/queue"
 )
+
+// requestTimeout は Mastodon への1リクエストあたりの時間制限です。
+// サーバーが応答しない場合に処理サイクル全体が止まらないようにします。
+const requestTimeout = 60 * time.Second
 
 // urlLength は Mastodon が URL 1つを数えるときの文字数です（URLの実際の長さによらない）。
 const urlLength = 23
@@ -102,11 +107,14 @@ type MastodonPoster struct {
 
 // NewMastodonPoster は MastodonPoster を作成します。visibility は public / unlisted / private / direct のいずれかです。
 func NewMastodonPoster(instanceURL, accessToken, visibility string) *MastodonPoster {
+	client := mastodon.NewClient(&mastodon.Config{
+		Server:      instanceURL,
+		AccessToken: accessToken,
+	})
+	// NewClient は時間制限の無い http.DefaultClient の複製を使うため、時間制限を設定する。
+	client.Timeout = requestTimeout
 	return &MastodonPoster{
-		client: mastodon.NewClient(&mastodon.Config{
-			Server:      instanceURL,
-			AccessToken: accessToken,
-		}),
+		client:     client,
 		visibility: visibility,
 	}
 }

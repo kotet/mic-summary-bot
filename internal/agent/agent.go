@@ -16,6 +16,7 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -23,6 +24,7 @@ import (
 
 	"github.com/kotet/mic-summary-bot/internal/config"
 	"github.com/kotet/mic-summary-bot/internal/feed"
+	"github.com/kotet/mic-summary-bot/internal/gitq"
 	"github.com/kotet/mic-summary-bot/internal/post"
 	"github.com/kotet/mic-summary-bot/internal/queue"
 	"github.com/kotet/mic-summary-bot/internal/store"
@@ -85,7 +87,11 @@ func (a *Agent) RunCycle(ctx context.Context) error {
 	if _, err := a.Git.CommitAll(ctx, "pi-agent: 前回の未コミットの変更", "queue", "results"); err != nil {
 		return fmt.Errorf("未コミットの変更をコミットできません: %w", err)
 	}
-	if err := a.Git.Pull(ctx); err != nil {
+	if err := a.Git.Pull(ctx); errors.Is(err, gitq.ErrLocalReset) {
+		// 結果ファイルの削除やキューファイルの書き出しが失われるが、DB を正として
+		// 結果の取り込みとキューファイルの整合処理で整えられる。
+		a.Logger.Error("キューブランチの pull で競合が起きたため、リモートの状態に合わせて処理を続けます", "error", err)
+	} else if err != nil {
 		a.Logger.Warn("キューブランチを pull できません。手元の状態のまま処理を続けます", "error", err)
 	}
 
@@ -234,7 +240,10 @@ func (a *Agent) postReady(ctx context.Context, now time.Time) error {
 			continue
 		}
 		log.Info("投稿しました", "title", item.Title, "status_id", statusID)
-		if err := a.Store.MarkPosted(ctx, item.ID, statusID, now); err != nil {
+		// 投稿は済んでいるため、終了シグナルでキャンセルされても記録は完了させる。
+		// 記録できないと次のサイクルで同じ内容を再投稿してしまう。
+		if err := a.Store.MarkPosted(context.WithoutCancel(ctx), item.ID, statusID, now); err != nil {
+			log.Error("投稿済みであることを記録できません。再投稿される可能性があります", "error", err, "status_id", statusID)
 			return err
 		}
 	}

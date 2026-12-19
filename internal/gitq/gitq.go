@@ -18,6 +18,11 @@ import (
 // commandTimeout は git コマンド1回あたりの時間制限です。
 const commandTimeout = 2 * time.Minute
 
+// ErrLocalReset は、pull --rebase が競合したため未 push のローカルコミットを破棄し、
+// 作業ツリーをリモートのブランチに合わせたことを表します。
+// キューファイルは DB をもとに次の投入処理で作り直されます。
+var ErrLocalReset = errors.New("rebase が競合したため、未 push のローカルコミットを破棄してリモートに合わせました")
+
 // Repo はキューブランチを clone した作業ツリーです。
 type Repo struct {
 	Dir         string
@@ -36,6 +41,15 @@ func (r *Repo) Check(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("%s は git の作業ツリーではありません（キューブランチを clone してください）: %w", r.Dir, err)
 	}
+	// 前回 pull --rebase の途中でプロセスが止まった場合、HEAD がブランチから外れたままになるため中断して戻す。
+	if head == "HEAD" && r.rebaseInProgress(ctx) {
+		if _, err := r.run(ctx, "rebase", "--abort"); err != nil {
+			return fmt.Errorf("%s で中断された rebase を元に戻せません: %w", r.Dir, err)
+		}
+		if head, err = r.run(ctx, "rev-parse", "--abbrev-ref", "HEAD"); err != nil {
+			return err
+		}
+	}
 	if head != r.Branch {
 		return fmt.Errorf("%s でチェックアウトされているブランチが %q です（%q が必要です）", r.Dir, head, r.Branch)
 	}
@@ -46,15 +60,24 @@ func (r *Repo) Check(ctx context.Context) error {
 }
 
 // Pull はリモートの変更を取り込み、ローカルのコミットをその上に rebase します。
-// rebase に失敗した場合は中断して元の状態に戻し、エラーを返します。
+// 通信の失敗などで pull できない場合は、手元の状態を変えずにエラーを返します。
+// rebase が競合した場合は、競合したままでは以後 push できなくなるため、rebase を中断したうえで
+// 未 push のローカルコミットを破棄して作業ツリーをリモートのブランチに合わせ、ErrLocalReset を返します。
 func (r *Repo) Pull(ctx context.Context) error {
-	if _, err := r.run(ctx, "pull", "--rebase", "--quiet", r.Remote, r.Branch); err != nil {
-		if r.rebaseInProgress(ctx) {
-			r.run(ctx, "rebase", "--abort")
-		}
+	_, err := r.run(ctx, "pull", "--rebase", "--quiet", r.Remote, r.Branch)
+	if err == nil {
+		return nil
+	}
+	if !r.rebaseInProgress(ctx) {
 		return err
 	}
-	return nil
+	if _, aerr := r.run(ctx, "rebase", "--abort"); aerr != nil {
+		return errors.Join(err, aerr)
+	}
+	if _, rerr := r.run(ctx, "reset", "--hard", "--quiet", r.Remote+"/"+r.Branch); rerr != nil {
+		return errors.Join(err, rerr)
+	}
+	return fmt.Errorf("%w: %v", ErrLocalReset, err)
 }
 
 // CommitAll は paths 配下の変更（追加・削除を含む）をすべてステージし、変更があればコミットします。
