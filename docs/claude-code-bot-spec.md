@@ -322,7 +322,8 @@ log:
 ```
 
 * 省略した項目には上記の値を既定値として使う。`mastodon.instance_url` と `mastodon.access_token` は必須。
-* 値が不正な場合は、問題をすべて列挙して起動時にエラーで終了する。
+* 値が不正な場合は、問題をすべて列挙して起動時にエラーで終了する。検証は設定の読み込み時ではなく `micsummarybot.New` で行う。
+* ライブラリの利用者が投稿先を差し替えた場合、`mastodon.instance_url` と `mastodon.access_token` は不要とする（5.9）。
 * `access_token` には環境変数参照（`${VAR}`）を使えるようにする。
 
 ### 5.8 ログ
@@ -332,6 +333,17 @@ log:
   * `INFO`：アイテムの登録、キュー投入、投稿成功、skip 判定
   * `WARN`：再試行が見込める失敗（push 失敗、投稿失敗、not_ready）、stale なアイテム
   * `ERROR`：再試行の上限に達して `failed` になったもの、設定・DB の異常
+
+### 5.9 ライブラリとしての利用
+
+* ルートパッケージ `micsummarybot` を公開 API とし、独自の定期実行ロジックから処理サイクルを呼べるようにする。`internal/` は公開しない。
+* 公開するもの：
+  * 設定：`Config`、`DefaultConfig`、`LoadConfig`
+  * 実行：`New`、`Bot.RunCycle`、`Bot.Close`、`ErrClosed`
+  * 差し替え：`WithPoster`（`Poster`）、`WithFeedFetcher`（`FeedFetcher`、`FeedItem`）
+* 実行間隔、シグナル処理、ログの出力先は呼び出し側の責務とする。`cmd/mic-summary-bot` は一定間隔で実行するサンプルを兼ねる。
+* `RunCycle` は同時に呼ばれても1つずつ実行する。`Close` は実行中のサイクルの完了を待つ。
+* 差し替えた `FeedFetcher` の結果にも、5.3 のリンクの正規化と未来日時の除外を適用する。
 
 ## 6. Claude Code 定期タスク仕様
 
@@ -410,7 +422,8 @@ log:
 
   | パッケージ | 役割 |
   |---|---|
-  | `cmd/mic-summary-bot` | エントリポイント（設定読み込み、ループ、シグナル処理） |
+  | `.`（`micsummarybot`） | ライブラリの公開 API（5.9） |
+  | `cmd/mic-summary-bot` | エントリポイント兼サンプル（設定読み込み、ループ、シグナル処理） |
   | `internal/config` | 設定ファイルの読み込み・既定値・検証 |
   | `internal/feed` | RSS の取得、リンクの正規化、アイテムID |
   | `internal/store` | SQLite（状態管理） |

@@ -9,6 +9,10 @@
 //
 // -once を付けると処理サイクルを1回だけ実行して終了します（cron や systemd timer から起動する場合）。
 // 付けない場合は interval_minutes ごとに処理サイクルを繰り返し、SIGINT / SIGTERM で終了します。
+//
+// 処理の本体はライブラリ（github.com/kotet/mic-summary-bot）にあり、このコマンドは一定間隔で
+// RunCycle を呼ぶサンプルを兼ねています。別の条件で実行したい場合は run を参考に、
+// ループの部分を差し替えた独自のコマンドを作ってください。
 package main
 
 import (
@@ -21,13 +25,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kotet/mic-summary-bot/internal/agent"
-	"github.com/kotet/mic-summary-bot/internal/config"
-	"github.com/kotet/mic-summary-bot/internal/feed"
-	"github.com/kotet/mic-summary-bot/internal/gitq"
-	"github.com/kotet/mic-summary-bot/internal/post"
-	"github.com/kotet/mic-summary-bot/internal/queue"
-	"github.com/kotet/mic-summary-bot/internal/store"
+	micsummarybot "github.com/kotet/mic-summary-bot"
 )
 
 func main() {
@@ -42,7 +40,7 @@ func main() {
 }
 
 func run(configPath string, once bool) error {
-	cfg, err := config.Load(configPath)
+	cfg, err := micsummarybot.LoadConfig(configPath)
 	if err != nil {
 		return err
 	}
@@ -51,43 +49,23 @@ func run(configPath string, once bool) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	repo := &gitq.Repo{
-		Dir:         cfg.Git.Workdir,
-		Remote:      cfg.Git.Remote,
-		Branch:      cfg.Git.Branch,
-		AuthorName:  cfg.Git.AuthorName,
-		AuthorEmail: cfg.Git.AuthorEmail,
-	}
-	if err := repo.Check(ctx); err != nil {
-		return err
-	}
-
-	st, err := store.Open(cfg.Database.Path)
+	bot, err := micsummarybot.New(ctx, cfg, logger)
 	if err != nil {
 		return err
 	}
-	defer st.Close()
-
-	a := &agent.Agent{
-		Config: cfg,
-		Store:  st,
-		Dir:    queue.NewDir(cfg.Git.Workdir),
-		Git:    repo,
-		Feed:   feed.NewFetcher(logger),
-		Poster: post.NewMastodonPoster(cfg.Mastodon.InstanceURL, cfg.Mastodon.AccessToken, cfg.Mastodon.Visibility),
-		Logger: logger,
-	}
+	defer bot.Close()
 
 	if once {
-		return a.RunCycle(ctx)
+		return bot.RunCycle(ctx)
 	}
 
+	// ここから下が定期実行のロジック。独自の条件で実行する場合はこの部分を差し替える。
 	logger.Info("起動しました", "interval", cfg.Interval())
 	ticker := time.NewTicker(cfg.Interval())
 	defer ticker.Stop()
 	for {
 		// 1サイクルの失敗でプロセスを止めず、次のサイクルで回復を試みる。
-		if err := a.RunCycle(ctx); err != nil && ctx.Err() == nil {
+		if err := bot.RunCycle(ctx); err != nil && ctx.Err() == nil {
 			logger.Error("処理サイクルが失敗しました", "error", err)
 		}
 		select {
@@ -101,7 +79,7 @@ func run(configPath string, once bool) error {
 
 func newLogger(level string) *slog.Logger {
 	var l slog.Level
-	// config.Validate で検証済みのため、ここでの失敗は無視してよい。
+	// 不正な値は直後の micsummarybot.New がエラーにするため、ここでの失敗は無視してよい。
 	_ = l.UnmarshalText([]byte(level))
 	return slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: l}))
 }

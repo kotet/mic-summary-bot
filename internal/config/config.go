@@ -100,7 +100,7 @@ func Default() Config {
 	}
 }
 
-// Load は path の設定ファイルを読み込み、既定値で補完して検証します。
+// Load は path の設定ファイルを読み込み、既定値で補完します。値の検証は Validate で行います。
 func Load(path string) (*Config, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -109,7 +109,7 @@ func Load(path string) (*Config, error) {
 	return Parse(data)
 }
 
-// Parse は YAML を解析し、既定値で補完して検証します。
+// Parse は YAML を解析し、既定値で補完します。値の検証は Validate で行います。
 // 設定ファイルに書かれた項目だけが既定値を上書きします。
 func Parse(data []byte) (*Config, error) {
 	cfg := Default()
@@ -117,13 +117,11 @@ func Parse(data []byte) (*Config, error) {
 		return nil, fmt.Errorf("設定ファイルを解析できません: %w", err)
 	}
 	cfg.Mastodon.AccessToken = os.ExpandEnv(cfg.Mastodon.AccessToken)
-	if err := cfg.Validate(); err != nil {
-		return nil, err
-	}
 	return &cfg, nil
 }
 
 // Validate は設定値の妥当性を検査します。問題をすべてまとめて返します。
+// Mastodon の接続先と認証情報は、Mastodon に投稿する場合だけ必要なため ValidateCredentials で検査します。
 func (c *Config) Validate() error {
 	var errs []error
 	add := func(format string, args ...any) { errs = append(errs, fmt.Errorf(format, args...)) }
@@ -161,12 +159,6 @@ func (c *Config) Validate() error {
 	if c.Queue.StaleHours < 1 {
 		add("queue.stale_hours は1以上にしてください: %d", c.Queue.StaleHours)
 	}
-	if c.Mastodon.InstanceURL == "" {
-		add("mastodon.instance_url が空です")
-	}
-	if c.Mastodon.AccessToken == "" {
-		add("mastodon.access_token が空です（環境変数を参照している場合は、その変数が設定されているか確認してください）")
-	}
 	switch c.Mastodon.Visibility {
 	case "public", "unlisted", "private", "direct":
 	default:
@@ -182,6 +174,18 @@ func (c *Config) Validate() error {
 	case "debug", "info", "warn", "error":
 	default:
 		add("log.level は debug / info / warn / error のいずれかにしてください: %q", c.Log.Level)
+	}
+	return errors.Join(errs...)
+}
+
+// ValidateCredentials は Mastodon への投稿に必要な接続先と認証情報があるかを検査します。
+func (m *MastodonConfig) ValidateCredentials() error {
+	var errs []error
+	if m.InstanceURL == "" {
+		errs = append(errs, errors.New("mastodon.instance_url が空です"))
+	}
+	if m.AccessToken == "" {
+		errs = append(errs, errors.New("mastodon.access_token が空です（環境変数を参照している場合は、その変数が設定されているか確認してください）"))
 	}
 	return errors.Join(errs...)
 }
