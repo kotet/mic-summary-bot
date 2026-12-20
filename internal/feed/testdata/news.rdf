@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns="http://purl.org/rss/1.0/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://www.soumu.go.jp/news.rdf">
+    <title>総務省 新着情報</title>
+    <link>https://www.soumu.go.jp/</link>
+    <description>総務省の新着情報</description>
+    <items><rdf:Seq>
+      <rdf:li rdf:resource="https://www.soumu.go.jp/menu_news/a.html"/>
+      <rdf:li rdf:resource="https://www.soumu.go.jp/menu_news/future.html"/>
+      <rdf:li rdf:resource="https://www.soumu.go.jp/menu_news/nodate.html"/>
+    </rdf:Seq></items>
+  </channel>
+  <item rdf:about="https://www.soumu.go.jp/menu_news/a.html">
+    <title> 検討会（第1回）の開催 </title>
+    <link> https://www.soumu.go.jp/menu_news/a.html#top </link>
+    <dc:date>2026-12-01T10:00:00+09:00</dc:date>
+  </item>
+  <item rdf:about="https://www.soumu.go.jp/menu_news/future.html">
+    <title>未来の記事</title>
+    <link>https://www.soumu.go.jp/menu_news/future.html</link>
+    <dc:date>2027-01-01T10:00:00+09:00</dc:date>
+  </item>
+  <item rdf:about="https://www.soumu.go.jp/menu_news/nodate.html">
+    <title>日付なし</title>
+    <link>https://www.soumu.go.jp/menu_news/nodate.html</link>
+  </item>
+</rdf:RDF>

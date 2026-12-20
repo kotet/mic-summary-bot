@@ -1,84 +1,108 @@
 # mic-summary-bot
 
-## 概要
+総務省のホームページ新着情報（RSS）に掲載される資料を Claude Code で要約し、Mastodon に自動投稿する Bot です。
 
-このbotは総務省が公開するホームページ新着情報（RSSフィード）を監視し、議事録等のPDF資料を自動で取得します。
-取得した資料はGoogle Gemini APIを用いて要約され、その要約結果はMastodonに定期的に自動投稿されます。
-ライブラリとして実装されており、定期実行は外部のスケジューラ（cronなど）を利用することを想定しています。
-`examples/main.go` にはcronを利用した実行例があります。
+常駐サーバーの Raspberry Pi Zero では `claude` コマンドを実行できないため、処理を2つに分けています。
+
+- **Pi Agent**（このリポジトリの Go プログラム）：Raspberry Pi で常駐し、RSS を監視して新着を Git のキューブランチに書き出します。要約が届いたら検証して Mastodon に投稿します。
+- **Claude Code の定期タスク**：毎時、キューブランチの依頼を読み、総務省のページと資料を確認して判定・要約し、結果をキューブランチに書き戻します。投稿の権限は持ちません。
+
+```
+Pi Agent ──queue/<id>.json──▶ claude/mic-queue ブランチ ──▶ Claude Code 定期タスク
+   ▲                                                              │
+   └────────────────────results/<id>.json◀────────────────────────┘
+Pi Agent ──投稿──▶ Mastodon
+```
+
+仕様の詳細は [`docs/claude-code-bot-spec.md`](docs/claude-code-bot-spec.md)、定期タスクの手順は [`routine/INSTRUCTIONS.md`](routine/INSTRUCTIONS.md) を参照してください。
 
 ## 機能
 
-### 1. RSSフィードの取得と解析
-総務省のRSSフィード（`https://www.soumu.go.jp/news.rdf`）を定期的に取得し、新しいアイテムを検出します。RSSアイテムのURLをキーとして、処理状態（未処理、先送り、処理済み）をSQLite3データベースで管理し、重複投稿を防ぎます。
-発行日時が現在時刻より未来のアイテムは誤配信とみなして取得時に無視し、日付が過ぎた後（または配信元で修正された後）の取得で改めて登録します。
+### RSS の監視と既読管理
+`https://www.soumu.go.jp/news.rdf` を `interval_minutes`（既定5分）ごとに取得し、アイテムの状態を SQLite で管理します。
 
-### 2. 対象ページのファイルダウンロード
-RSSアイテムに紐づくWebページから、Geminiが直接処理可能なファイル（主にPDF）を抽出・ダウンロードします。
-ダウンロードされたファイルは一時ディレクトリに保存され、処理後に削除されます。
+- 公開日時が未来のアイテムは無視し、日時が過ぎた後の取得で改めて登録します。
+- 前回までの最新の公開日時より古いアイテムは、処理済みとして登録しません。
+- **初回起動時**は、その時点でフィードにあるアイテムをすべて `skipped` として登録し、投稿しません（過去分をまとめて投稿しないため）。
 
-### 3. Gemini APIによる要約生成と判定
+### キューによる要約の依頼
+新着を `queue/<id>.json` としてキューブランチ `claude/mic-queue` に push します。
+定期タスクは各依頼について `summarize`（要約した）/ `skip`（価値がない）/ `not_ready`（資料が未掲載）/ `error`（処理失敗）のいずれかを `results/<id>.json` に書きます。
 
-Geminiに対して「要約する価値がある」「価値がない」「まだページが完成していない」の3つのステータスを判定させ、その結果に基づいて要約の実行を制御します。
-ダウンロードしたファイル（またはファイル情報）をGoogle Gemini APIに送信し、要約を生成します。
-「まだページが完成していない」と判定されたアイテムや、ページ取得・API呼び出しに失敗したアイテムは後で再処理します。スクリーニング中の失敗は先送りして再スクリーニングし、スクリーニング済みのアイテムの要約・投稿中の失敗は再スクリーニングせずに要約から再処理します。再処理に回す失敗はWARNログとして出力し、再処理の回数が `database.max_deferred_retry_count` に達して投稿されないことが確定したアイテムは処理済みとしてスキップし、ERRORログを出力します。
-Gemini APIはレートリミットが厳しいため、呼び出しに失敗してもその場ではリトライせず、次回以降の実行で再処理します。
+- `not_ready` と `error` は `queue.retry_delay`（既定3時間）後に再投入し、`queue.max_attempts`（既定4回）に達したら投稿しないことを確定して ERROR ログを出します。
+- `queue.stale_hours`（既定24時間）を超えて結果が届かないアイテムは WARN ログで知らせます。
+- Pi Agent と定期タスクは別々のファイルだけを作成・削除するため、同時に push しても衝突しません。
+- 万一 `git pull --rebase` が競合した場合は、未 push のローカルコミットを破棄してリモートに合わせ、ERROR ログを出します。キューファイルは DB をもとに作り直されます。前回の rebase が途中で止まっていた場合は、起動時に中断して元に戻します。
 
-### 4. Mastodonへの自動投稿
-要約結果を指定されたMastodonインスタンスに自動投稿します。投稿にはRSSアイテムのタイトル、要約、元URLが含まれます。
+### Mastodon への投稿
+「タイトル、要約、リンク、フッター」の形式で投稿します。
+
+- 要約は外部の資料をもとに生成されるため、`@` を全角の `＠` に置き換えて意図しないメンションを防ぎます。
+- URL を23文字として数え、`mastodon.max_characters`（既定500）を超える場合は要約の末尾を切り詰めます。
+- Mastodon への1リクエストは60秒で打ち切ります。
+- 投稿に失敗した場合は次のサイクルで再試行し、`mastodon.max_post_attempts`（既定3回）に達したら投稿しないことを確定します。
 
 ## セットアップ
 
-### 1. Goのインストール
-Go 1.24.3以上がインストールされていることを確認してください。
+### 1. キューブランチを作る
+キューブランチは `main` と履歴を共有しない orphan ブランチです。リポジトリを別のディレクトリに clone して作成します。
 
-### 2. 依存関係の取得
-プロジェクトルートで以下のコマンドを実行し、必要なGoモジュールをダウンロードします。
-
-```bash
-go mod tidy
+```sh
+git clone https://github.com/<owner>/mic-summary-bot.git tmp-queue && cd tmp-queue
+cp routine/queue-branch-README.md /tmp/queue-README.md
+git switch --orphan claude/mic-queue
+mkdir queue results && touch queue/.gitkeep results/.gitkeep
+cp /tmp/queue-README.md README.md
+git add README.md queue results && git commit -m "Initialize queue branch"
+git push -u origin claude/mic-queue
 ```
 
-### 3. 設定ファイルの準備
-`mic_summary_bot/config.example.yaml` を `config.yaml` としてコピーし、環境に合わせて編集してください。
+### 2. Raspberry Pi を準備する
+1. このリポジトリへの書き込み権限付きのデプロイキーを作成し、GitHub に登録します。
+2. キューブランチだけを clone します（`git.workdir` の場所に合わせます）。
+   ```sh
+   git clone --single-branch --branch claude/mic-queue git@github.com:<owner>/mic-summary-bot.git ./data/queue
+   ```
+3. 開発機でバイナリを作成し、Pi にコピーします。
+   ```sh
+   make build-pi   # mic-summary-bot-armv6 が作られます（Raspberry Pi Zero / Zero W 向け）
+   ```
+4. `config.example.yaml` を `config.yaml` にコピーして編集します。`mastodon.instance_url` と `mastodon.access_token` は必須です。
+   アクセストークンは `${MASTODON_ACCESS_TOKEN}` のように環境変数で渡すことを推奨します。
+5. `deploy/mic-summary-bot.service` を参考に systemd サービスとして登録します。
 
-### 4. APIキーの設定
-`config.yaml` にGemini APIキーとMastodonアクセストークンを設定してください。
+### 3. Claude Code の定期タスクを作る
+claude.ai/code で次の設定の定期タスクを作成します。
 
-## サンプルのビルドと実行
+| 項目 | 値 |
+|---|---|
+| 実行間隔 | 毎時（例：`7 * * * *`。毎時0分ちょうどは避ける） |
+| リポジトリ | このリポジトリ |
+| プロンプト | `main` ブランチの `routine/INSTRUCTIONS.md` を読み、その手順に従ってください。 |
+| クラウド環境 | ネットワークを Limited にし、許可ドメインに `www.soumu.go.jp` と `soumu.go.jp` を追加 |
 
-プロジェクトルートで `Makefile` を使用してビルドおよび実行します。
+Mastodon の認証情報は定期タスク側に置かないでください。
 
-### ビルド
-```bash
-make all
-```
-これにより、`examples-bot` という実行可能ファイルが生成されます。
+## 使い方
 
-### 実行
-```bash
-make run
-```
-`examples-bot` が実行され、Botが動作を開始します。
-
-## テスト
-
-プロジェクトのテストは `Makefile` を使用して実行できます。
-
-### 標準テスト
-```bash
-make test
-```
-
-### 静的解析 (vet)
-```bash
-make lint
+```sh
+mic-summary-bot -config config.yaml         # interval_minutes ごとに処理を繰り返す（SIGINT / SIGTERM で終了）
+mic-summary-bot -config config.yaml -once   # 処理を1回だけ実行して終了する
 ```
 
-### 統合テスト (integration)
+## 開発
 
-Gemini APIを利用するテストを実行します。環境変数の設定が必要です。
-
-```bash
-make test-full
+```sh
+make build      # 開発機向けのビルド
+make build-pi   # Raspberry Pi Zero（ARMv6）向けのビルド
+make test       # テスト（git コマンドが必要）
+make lint       # go vet
+make test-full  # integration タグ付きのテストも実行
 ```
+
+`make test-full` の Mastodon 投稿テストは、環境変数 `MASTODON_INSTANCE_URL` と `MASTODON_ACCESS_TOKEN` が設定されている場合だけ、公開範囲 `direct` で実際に投稿します。設定されていなければスキップします。
+
+## 利用規約について
+
+Claude は Anthropic 公式の定期タスク機能の中だけで動かし、Pi Agent からは Claude を呼び出しません。
+サブスクリプションの認証情報を Pi や自作スクリプトで使わないでください。詳しくは仕様書の「9. 利用規約上の制約」を参照してください。

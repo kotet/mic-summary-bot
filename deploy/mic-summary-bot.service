@@ -1,0 +1,20 @@
+# systemd ユニットの例です。パスとユーザーは環境に合わせて変更してください。
+#   sudo cp deploy/mic-summary-bot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mic-summary-bot
+[Unit]
+Description=mic-summary-bot (Pi Agent)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/mic-summary-bot
+# MASTODON_ACCESS_TOKEN=... を書いたファイル（パーミッション 600）
+EnvironmentFile=/home/pi/mic-summary-bot/.env
+ExecStart=/home/pi/mic-summary-bot/mic-summary-bot -config /home/pi/mic-summary-bot/config.yaml
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
