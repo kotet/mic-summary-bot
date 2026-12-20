@@ -44,31 +44,42 @@ func (f *Fetcher) Fetch(ctx context.Context, url string, now time.Time) ([]Item,
 	if err != nil {
 		return nil, fmt.Errorf("フィードを取得できません (%s): %w", url, err)
 	}
-	return f.convert(parsed.Items, now), nil
+	items := make([]Item, 0, len(parsed.Items))
+	for _, it := range parsed.Items {
+		item := Item{Link: it.Link, Title: it.Title}
+		if it.PublishedParsed != nil {
+			item.PublishedAt = *it.PublishedParsed
+		}
+		items = append(items, item)
+	}
+	return Normalize(items, now, f.logger), nil
 }
 
-func (f *Fetcher) convert(src []*gofeed.Item, now time.Time) []Item {
+// Normalize は src のリンク・タイトル・公開日時を正規化して ID を設定し、
+// now 時点で登録してよいアイテムを返します。src の ID は無視します。
+// 公開日時がゼロ値のもの、公開日時が now より未来のもの、リンクが空のものは除外します。
+func Normalize(src []Item, now time.Time, logger *slog.Logger) []Item {
 	items := make([]Item, 0, len(src))
 	for _, it := range src {
 		link := NormalizeLink(it.Link)
 		switch {
 		case link == "":
-			f.logger.Warn("リンクの無いアイテムを無視します", "title", it.Title)
+			logger.Warn("リンクの無いアイテムを無視します", "title", it.Title)
 			continue
-		case it.PublishedParsed == nil:
-			f.logger.Warn("公開日時の無いアイテムを無視します", "link", link)
+		case it.PublishedAt.IsZero():
+			logger.Warn("公開日時の無いアイテムを無視します", "link", link)
 			continue
-		case it.PublishedParsed.After(now):
+		case it.PublishedAt.After(now):
 			// 未来日時を登録すると「前回の最新より古いものは処理済み」の基準が未来にずれ、
 			// 以降の新着をすべて取りこぼすため除外する。日時が過ぎれば改めて登録される。
-			f.logger.Warn("公開日時が未来のアイテムを無視します", "link", link, "published_at", *it.PublishedParsed)
+			logger.Warn("公開日時が未来のアイテムを無視します", "link", link, "published_at", it.PublishedAt)
 			continue
 		}
 		items = append(items, Item{
 			ID:          ItemID(link),
 			Link:        link,
 			Title:       strings.TrimSpace(it.Title),
-			PublishedAt: it.PublishedParsed.UTC(),
+			PublishedAt: it.PublishedAt.UTC(),
 		})
 	}
 	return items

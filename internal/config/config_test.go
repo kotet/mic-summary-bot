@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -24,6 +25,9 @@ queue:
 	if cfg.Queue.RetryDelay != 90*time.Minute {
 		t.Errorf("retry_delay = %s", cfg.Queue.RetryDelay)
 	}
+	if err := errors.Join(cfg.Validate(), cfg.Mastodon.ValidateCredentials()); err != nil {
+		t.Errorf("正しい設定がエラーになりました: %v", err)
+	}
 	def := Default()
 	if cfg.IntervalMinutes != def.IntervalMinutes || cfg.Git.Branch != def.Git.Branch ||
 		cfg.Mastodon.MaxCharacters != def.Mastodon.MaxCharacters || cfg.Queue.MaxAttempts != def.Queue.MaxAttempts {
@@ -31,9 +35,9 @@ queue:
 	}
 }
 
-func TestParseRejectsInvalid(t *testing.T) {
+func TestValidateRejectsInvalid(t *testing.T) {
 	t.Setenv("TEST_EMPTY_TOKEN", "")
-	_, err := Parse([]byte(`
+	cfg, err := Parse([]byte(`
 interval_minutes: 0
 mastodon:
   instance_url: ""
@@ -42,6 +46,10 @@ mastodon:
 log:
   level: "verbose"
 `))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = errors.Join(cfg.Validate(), cfg.Mastodon.ValidateCredentials())
 	if err == nil {
 		t.Fatal("エラーになるべきです")
 	}

@@ -90,6 +90,51 @@ mic-summary-bot -config config.yaml         # interval_minutes ごとに処理�
 mic-summary-bot -config config.yaml -once   # 処理を1回だけ実行して終了する
 ```
 
+## ライブラリとして使う
+
+処理の本体は Go のライブラリとして import できます。ライブラリは処理サイクル1回分を実行するだけなので、いつ実行するかは自由に決められます。
+[`cmd/mic-summary-bot/main.go`](cmd/mic-summary-bot/main.go) は、一定間隔で実行するサンプルです。
+
+```sh
+go get github.com/kotet/mic-summary-bot
+```
+
+```go
+import micsummarybot "github.com/kotet/mic-summary-bot"
+
+func run(ctx context.Context, logger *slog.Logger) error {
+	cfg, err := micsummarybot.LoadConfig("config.yaml") // または DefaultConfig() の値を変更して使う
+	if err != nil {
+		return err
+	}
+	bot, err := micsummarybot.New(ctx, cfg, logger)
+	if err != nil {
+		return err
+	}
+	defer bot.Close()
+
+	for waitNext(ctx) { // 独自の定期実行ロジック
+		if err := bot.RunCycle(ctx); err != nil {
+			logger.Error("処理サイクルが失敗しました", "error", err)
+		}
+	}
+	return nil
+}
+```
+
+- キューブランチの clone と Claude Code の定期タスクは、ライブラリとして使う場合も必要です（「セットアップ」参照）。
+- `RunCycle` を同時に呼んでも1つずつ実行されます。ただし、同じデータベースと作業ツリーを複数の Bot やプロセスで同時に使わないでください。
+- `interval_minutes` と `log.level` は実行する側のための設定です。`New` は値を検証しますが、動作には使いません。
+
+`New` のオプションで部品を差し替えられます。
+
+| オプション | 差し替えるもの | 補足 |
+|---|---|---|
+| `WithPoster` | 投稿先（既定は Mastodon） | `mastodon.instance_url` と `mastodon.access_token` は不要になります。本文の文字数とフッターには `mastodon` の設定を使います |
+| `WithFeedFetcher` | RSS の取得方法（既定は `feed.url` を取得） | リンクの正規化や未来日時の除外は Bot が行います |
+
+`internal/` 配下のパッケージは公開 API ではありません。
+
 ## 開発
 
 ```sh
