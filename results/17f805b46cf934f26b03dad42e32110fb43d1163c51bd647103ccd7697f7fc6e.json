@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "17f805b46cf934f26b03dad42e32110fb43d1163c51bd647103ccd7697f7fc6e",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "令和8年12月22日の会合で、船員労働統計調査、日本標準職業分類、労働力調査、就業構造基本調査の変更に関する答申案などが示された。労働力調査は令和10年1月調査以降、転職希望と追加就業希望を分けて把握し、従来の「完全失業者」に加えILO基準の「失業者」による集計・公表も行う。令和9年の就業構造基本調査では「国籍」と「副業として雇われている事業所の数」を調査事項に加え、調査世帯数を約54万から約58万に増やす。いずれの調査の変更も答申案は承認して差し支えないとしている。職業分類は第6回改定案で、自衛官は職務内容にかかわらず引き続き「保安職業従事者」に分類するとした。",
+  "reason": "主要な統計調査や職業分類の変更に関する答申案など、実質的な配布資料が掲載されているため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107409.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107408.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107406.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107405.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107404.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107402.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107400.pdf",
+      "used": false,
+      "note": "確認したが要約には未使用"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107399.pdf",
+      "used": false,
+      "note": "確認したが要約には未使用"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107403.pdf",
+      "used": false,
+      "note": "取得したが内容は未確認（概要の資料5-1を優先）"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107410.pdf",
+      "used": false,
+      "note": "未取得（関連の強い資料を優先）"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107760.pdf",
+      "used": false,
+      "note": "未取得（関連の強い資料を優先）"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001107401.pdf",
+      "used": false,
+      "note": "未取得（関連の強い資料を優先）"
+    }
+  ],
+  "processed_at": "2026-12-22T15:10:18+09:00"
+}

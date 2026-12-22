@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "04e93af8bfa728f8d359425b5158c06a1988169cb23d60b57ea1eff2ab01d514",
+  "attempt": 1,
+  "decision": "skip",
+  "summary": "",
+  "reason": "非常勤職員の採用情報のみで、要約する情報価値が小さいため。",
+  "sources": [],
+  "processed_at": "2026-12-22T15:10:18+09:00"
+}
