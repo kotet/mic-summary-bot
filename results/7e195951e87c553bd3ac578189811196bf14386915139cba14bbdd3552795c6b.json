@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "7e195951e87c553bd3ac578189811196bf14386915139cba14bbdd3552795c6b",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "無線従事者制度について、資格を「一般」「応用」「高度」の3段階程度に再編する見直しの方向性案が示された。一般は陸海空共通、応用は陸上・海上・航空の分野別とし、アマチュアは別体系を維持する。国家試験の科目のモジュール化や全科目CBT化も検討事項に挙がり、作業班は令和9年4月を目途に報告書をまとめる予定。ヒアリング資料では、民放連が放送局の定期検査の省略・緩和と電波利用料の総額抑制を、スカパーJSATが衛星の免許手続の迅速化を要望した。全国船舶無線協会は船体検査と無線局検査の時期を合わせられる制度改正を、全日空は免許状の記載見直しによる差し替え作業の解消を、JALエンジニアリングは航空機局の総合試験と航空法に基づく検査の統合を提案した。",
+  "reason": "無線従事者資格の再編案や、放送・衛星・船舶・航空の各事業者による検査制度等への要望を含む配布資料が掲載されており、実質的な情報があるため。第19回の議事要旨は未掲載。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108156.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108157.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108158.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108159.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108160.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108162.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108163.pdf",
+      "used": false,
+      "note": "前回（第18回）の議事要旨のため要約には未使用（一部のみ確認）"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108164.pdf",
+      "used": false,
+      "note": "スケジュール確認のみ"
+    }
+  ],
+  "processed_at": "2026-12-22T16:09:38+09:00"
+}
