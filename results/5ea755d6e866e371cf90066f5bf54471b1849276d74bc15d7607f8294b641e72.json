@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "5ea755d6e866e371cf90066f5bf54471b1849276d74bc15d7607f8294b641e72",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "音声接続料を事業者間で精算しない「ビル＆キープ方式」の原則化に向け、3者が意見を示した。りーふねっとは1年半～2年半程度の移行期間を想定し、段階的引き下げなどの激変緩和措置は不要と主張。日本通信は詐欺電話を助長しない対策と、競争影響の検証を前提条件に求めた。日本ユニファイド通信事業者協会は卸提供条件を原則化の2年前までに確定するよう要望した。メタル回線の縮退に伴う電柱等の費用配賦では、NTT東西が2025年度末時点で光・メタル共用の電柱が東日本89.9％、西日本84.4％との調査結果を示し、契約者数比による現行の配賦方法を見直す必要はないとの考えを述べた。",
+  "reason": "接続料制度の見直しと電柱等の費用配賦に関する事業者の意見や実態調査結果が掲載されており、実質的な情報があるため。議事概要は未掲載。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108087.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108088.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108104.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108102.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108105.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108106.pdf",
+      "used": false,
+      "note": "参考資料のため内容は未確認"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108107.pdf",
+      "used": false,
+      "note": "参考資料のため内容は未確認"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108108.pdf",
+      "used": false,
+      "note": "参考資料のため内容は未確認"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108109.pdf",
+      "used": false,
+      "note": "参考資料のため内容は未確認"
+    }
+  ],
+  "processed_at": "2026-12-22T13:09:48+09:00"
+}
