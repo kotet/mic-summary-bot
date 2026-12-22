@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "f2e761d61f77240d413406436d90d0c4795f0dd43381086292770e113674c7a3",
+  "attempt": 1,
+  "decision": "skip",
+  "summary": "",
+  "reason": "事務補助を行う非常勤職員1名の募集要領のみのページで、添付資料もなく、職員募集に該当し要約の情報価値が小さいため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_syokai/saiyou/detail/02tsushin06_04000152.html",
+      "used": true,
+      "note": "募集ページ本文。資料へのリンクなし"
+    }
+  ],
+  "processed_at": "2026-12-23T06:09:12+09:00"
+}
