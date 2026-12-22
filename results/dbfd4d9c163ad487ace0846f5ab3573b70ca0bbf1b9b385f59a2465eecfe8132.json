@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "dbfd4d9c163ad487ace0846f5ab3573b70ca0bbf1b9b385f59a2465eecfe8132",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "携帯電話やBWAの基地局に関する技術的条件の見直し検討が始まった。論点は2つ。1つ目は、1.7GHz帯と2GHz帯など異なる周波数帯の電波を1台の送信装置から同時に出せる基地局の不要発射等の規定で、携帯4社は小型化・軽量化・低廉化が進んだとして制度対応の検討を求めた。2つ目はBWA基地局の空中線利得の上限で、事業者側は現行の17dBiから23dBiへの緩和を検討するとし、屋内浸透や通信速度の改善が期待されると説明した。衛星通信など既存システムとの共用検討も行う予定。事務局の案では、作業班での検討や意見募集を経て、令和9年5月頃の一部答申を目指す。",
+  "reason": "委員会の配布資料が掲載されており、携帯電話・BWA基地局の制度見直しの論点と検討スケジュールという実質的な情報を含むため。議事概要は後日掲載予定。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108134.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108135.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108136.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108137.pdf",
+      "used": false,
+      "note": "構成員一覧のため未取得"
+    }
+  ],
+  "processed_at": "2026-12-22T14:09:23+09:00"
+}
