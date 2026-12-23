@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "1b786f26c467ad631d783f41206865789168c96b19d1c6e2c80a127549dd3ce5",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "農林水産省の農業経営統計調査について、令和9年調査以降の変更を審議した。答申案では、2025年農林業センサスに基づく母集団への更新と目標精度の見直しにより、経営調査の報告者数を4,526から3,784へ16.4%減らすことや、利用実績のないオンライン回答手段の削除、利活用ニーズの低い集計の廃止を適当とした。一方、主食用米・加工用米・新規需要米等の作付区分の統合など調査票の見直しは結論を部会審議に委ねている。委員からは「主食用米」と「それ以外」の2区分を残す案も出たが、農林水産省は記入漏れの確認が報告者と調査側の負担になっており、用途別データの利活用もないとして統合が必要と説明した。",
+  "reason": "基幹統計調査の変更に関する答申案と、農林水産省の追加説明資料が掲載されており、実質的な情報を含むため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108229.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108228.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108235.pdf",
+      "used": false,
+      "note": "要約には未使用"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108234.pdf",
+      "used": false,
+      "note": "要約には未使用"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108233.pdf",
+      "used": false,
+      "note": "要約には未使用"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108232.pdf",
+      "used": false,
+      "note": "要約には未使用"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108230.pdf",
+      "used": false,
+      "note": "要約には未使用"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108227.pdf",
+      "used": false,
+      "note": "要約には未使用"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108226.pdf",
+      "used": false,
+      "note": "要約には未使用"
+    }
+  ],
+  "processed_at": "2026-12-23T13:10:08+09:00"
+}
