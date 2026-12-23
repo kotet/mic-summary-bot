@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "314e4ab9f784f7040d05956836c79e3cc1c3dabc270c2a64a9d5a582a2fe8f5a",
+  "attempt": 1,
+  "decision": "skip",
+  "summary": "",
+  "reason": "非常勤職員（消費生活相談対応、1名）の募集案内であり、職員募集に該当するため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_syokai/saiyou/detail/02kiban08_04000531.html",
+      "used": true,
+      "note": ""
+    }
+  ],
+  "processed_at": "2026-12-23T15:09:35+09:00"
+}

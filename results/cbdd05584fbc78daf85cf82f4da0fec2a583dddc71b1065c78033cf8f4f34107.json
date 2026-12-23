@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "cbdd05584fbc78daf85cf82f4da0fec2a583dddc71b1065c78033cf8f4f34107",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "消防庁は、崩落現場や建物内部での情報収集に使う小型ドローン2機種について、消防機関での実地検証を行う。令和8年熊本地震で、崩落した大規模商業施設の情報収集に屋内用ドローンが活用されたことなどを踏まえ、同年10月に福島ロボットテストフィールドで技術検証を実施していた。崩壊現場用の「IBIS2」（Liberaware社）は仙台市と熊本市、建物内部用の「Small Doctor Edge」（ERI Robotics社）は川崎市と堺市の各消防局が検証する。期間は令和9年11月まで。有効性が確認された技術は、検証結果を全国の消防機関に共有する。",
+  "reason": "災害現場で活用する小型ドローンの実地検証について、対象技術、実施機関、期間などの具体的な情報を含む資料があるため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_news/s-news/01shoubo01_02001334.html",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108322.pdf",
+      "used": true,
+      "note": ""
+    }
+  ],
+  "processed_at": "2026-12-23T15:09:35+09:00"
+}
