@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "fc3c3f65a24167c39944b2a17f4625dd380bdf903f0a53f94a06d2bee13677cb",
+  "attempt": 1,
+  "decision": "skip",
+  "summary": "",
+  "reason": "総合通信基盤局電波利用料企画室の非常勤職員（1名）の募集要領のみのページで、添付資料も無い。職員募集に該当し、要約する情報価値が小さいため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_syokai/saiyou/detail/02kiban11_04000084.html",
+      "used": true,
+      "note": "ページ本文のみ確認。資料へのリンクなし"
+    }
+  ],
+  "processed_at": "2026-12-23T14:09:11+09:00"
+}
