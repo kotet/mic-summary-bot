@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "6acf50e4f4ff5335a9116a9a9870c1b973d6a95d7e35576dd54819f718b7ac8b",
+  "attempt": 1,
+  "decision": "skip",
+  "summary": "",
+  "reason": "総合通信基盤局電波部基幹・衛星移動通信課の事務補助を行う非常勤職員の募集要領のみのページであり、職員募集に該当するため要約対象外。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_syokai/saiyou/detail/02kiban15_04000574.html",
+      "used": true,
+      "note": "募集ページ本文。資料の添付なし"
+    }
+  ],
+  "processed_at": "2026-12-23T11:09:15+09:00"
+}
