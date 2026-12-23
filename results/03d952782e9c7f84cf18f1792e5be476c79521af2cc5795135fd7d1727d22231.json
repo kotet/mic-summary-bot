@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "03d952782e9c7f84cf18f1792e5be476c79521af2cc5795135fd7d1727d22231",
+  "attempt": 1,
+  "decision": "skip",
+  "summary": "",
+  "reason": "料金サービス課の非常勤職員1名の募集要領のみで、職員募集に該当し要約する情報価値が小さいため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_syokai/saiyou/detail/02kiban03_04001210.html",
+      "used": true,
+      "note": ""
+    }
+  ],
+  "processed_at": "2026-12-23T16:09:18+09:00"
+}
