@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "d9ac21751368d5e364899c654b227da1f917e1a3c514b42e98b746e0ba0d3f3b",
+  "attempt": 1,
+  "decision": "skip",
+  "summary": "",
+  "reason": "議題はあっせん委員の指名のみで、案のとおり決定したという内容。使用資料は非公開で、議事録にもページ記載以上の情報がなく、情報価値が小さいため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108672.pdf",
+      "used": true,
+      "note": ""
+    }
+  ],
+  "processed_at": "2026-12-24T15:10:19+09:00"
+}
