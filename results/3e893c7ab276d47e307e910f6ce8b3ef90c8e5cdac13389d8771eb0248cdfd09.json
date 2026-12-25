@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "3e893c7ab276d47e307e910f6ce8b3ef90c8e5cdac13389d8771eb0248cdfd09",
+  "attempt": 3,
+  "decision": "summarize",
+  "summary": "2026年11月の就業者数は6878万人で、前年同月に比べ16万人増え、4か月連続の増加となった。雇用者数は6247万人で20万人増。このうち非正規の職員・従業員は2162万人と40万人増えた一方、正規の職員・従業員は3745万人と11万人減り、37か月ぶりの減少となった。産業別では宿泊業・飲食サービス業、教育・学習支援業、卸売業・小売業などが増え、製造業は23万人減った。15～64歳の就業率は80.8％で0.3ポイント上昇。完全失業者数は168万人で3万人減り、4か月連続の減少。完全失業率（季節調整値）は2.5％で、前月に比べ0.1ポイント上昇した。",
+  "reason": "統計局が公表した労働力調査の結果概要に、就業・失業に関する実質的な統計情報が含まれるため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_news/s-news/01toukei04_01000310.html",
+      "used": true,
+      "note": "公表の案内"
+    },
+    {
+      "url": "https://www.stat.go.jp/data/roudou/sokuhou/tsuki/index.html",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.stat.go.jp/data/roudou/sokuhou/tsuki/pdf/gaiyou.pdf",
+      "used": true,
+      "note": "結果の概要。冒頭部分を確認"
+    }
+  ],
+  "processed_at": "2026-12-25T19:09:51+09:00"
+}

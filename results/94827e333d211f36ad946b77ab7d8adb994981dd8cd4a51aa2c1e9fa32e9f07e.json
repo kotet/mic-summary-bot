@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "94827e333d211f36ad946b77ab7d8adb994981dd8cd4a51aa2c1e9fa32e9f07e",
+  "attempt": 3,
+  "decision": "summarize",
+  "summary": "東京都区部の2026年12月の総合指数（中旬速報値、2025年＝100）は103.9で、前年同月比3.1％の上昇となり、上昇幅は11月の2.8％から拡大した。生鮮食品を除く総合も3.1％、生鮮食品及びエネルギーを除く総合は2.6％の上昇。上昇幅の拡大には電気代、都市ガス代、ガソリンなどのエネルギーが寄与し、前年同月比は電気代が11.6％、都市ガス代が18.5％の上昇だった。生鮮食品を除く食料は3.1％上昇し、弁当や外食のハンバーガー、国産牛肉などが値上がりした。一方、うるち米（コシヒカリを除く）は33.4％下落し、保育所保育料は100.0％の下落となった。",
+  "reason": "統計局が公表した東京都区部の消費者物価指数の速報に、物価動向に関する実質的な統計情報が含まれるため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_news/s-news/01toukei08_01000360.html",
+      "used": true,
+      "note": "公表の案内"
+    },
+    {
+      "url": "https://www.stat.go.jp/data/cpi/sokuhou/tsuki/index-t.html",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/kubu.pdf",
+      "used": true,
+      "note": "概況と主な内訳を確認"
+    }
+  ],
+  "processed_at": "2026-12-25T19:09:51+09:00"
+}
