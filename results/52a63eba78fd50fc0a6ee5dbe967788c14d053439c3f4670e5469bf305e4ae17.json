@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "52a63eba78fd50fc0a6ee5dbe967788c14d053439c3f4670e5469bf305e4ae17",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "量子コンピュータでも解読が難しい耐量子計算機暗号（PQC）への対応として、政府調達で参照する暗号リストが12月25日に改定された。3月に掲載済みの鍵共有方式ML-KEMに加え、署名方式のML-DSAとSLH-DSAを追加し、米国NISTが令和6年8月に標準化した3つのPQCがすべて載った。安全性の区分はCategory 3以上の利用を推奨し、それを下回るML-DSA-44は今後の広い利用が見込まれるとして例外的に掲載した。意見募集には26件が寄せられた。今後はNISTが標準化を予定する暗号のほか、LMS、XMSS、NTRUについても評価を進める。",
+  "reason": "政府の暗号リスト改定と意見募集の結果で、PQC移行に関する実質的な政策情報がある。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109268.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109270.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109272.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109273.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109269.pdf",
+      "used": false,
+      "note": "要約には未使用"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109271.pdf",
+      "used": false,
+      "note": "要約には未使用"
+    }
+  ],
+  "processed_at": "2026-12-25T16:11:38+09:00"
+}

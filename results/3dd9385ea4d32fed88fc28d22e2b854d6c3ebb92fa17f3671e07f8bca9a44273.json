@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "3dd9385ea4d32fed88fc28d22e2b854d6c3ebb92fa17f3671e07f8bca9a44273",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "規制の政策評価の点検では、令和7年度の事前評価145件のうち効果を定量化したものは17.4%、遵守費用は26.9%、行政費用は21.2%だった。委員からは、定量化自体を目的化せず、効果が現れる経路や事後評価での定量化の確認を重視すべきとの意見が出た。評価書の点検での生成AI活用は、人による確認を組み合わせて進める方向。今後の行政運営改善調査のテーマ案として、令和6年度で15.5%にとどまる下水汚泥の肥料利用の推進と、国の補助金等で取得した財産の処分手続の迅速化が示され、実施中の花粉症対策の政策評価についても中間報告と議論が行われた。",
+  "reason": "議事要旨と配布資料が掲載されており、政策評価の点検結果や今後の調査テーマなど実質的な情報がある。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109196.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001104108.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001104110.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001104112.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001104114.pdf",
+      "used": true,
+      "note": ""
+    }
+  ],
+  "processed_at": "2026-12-25T16:11:38+09:00"
+}
