@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "a927c4bb5f70424a6d5cde2acefcb689d608f2c22dafc86182b9b54e6e2a64ca",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "危険物規制の改正省令などが令和8年12月25日に公布され、翌日から施行される。特定屋外貯蔵タンクの底部溶接部などの保安検査で交流電磁場測定法を使えるようにし、リチウムイオン蓄電池の屋内貯蔵所では一定の基準を満たす閉鎖型スプリンクラーヘッドの設置を認める。セルフ給油所のパッケージ型固定泡消火設備では、消火性能を確認した泡消火薬剤なら種類を問わず使える。意見公募には11件が寄せられ、消防本部ごとに判断が異ならないよう求める声に対し、消防庁は通知で具体的に示すとした。",
+  "reason": "規制改正の内容と意見公募の結果を示す資料があるため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109315.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109316.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109317.pdf",
+      "used": false,
+      "note": "改正省令の条文。概要資料で内容を確認できたため未取得"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109318.pdf",
+      "used": false,
+      "note": "改正告示の条文。概要資料で内容を確認できたため未取得"
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109319.pdf",
+      "used": false,
+      "note": "改正告示の条文。概要資料で内容を確認できたため未取得"
+    }
+  ],
+  "processed_at": "2026-12-25T15:10:36+09:00"
+}

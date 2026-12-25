@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "22f02843c71ba23c5024c17651b3008ded8ee345411a08f9570efdb5c38fdce6",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "携帯大手のネットワークを借りて通信サービスを提供するMVNOについて、総務省は指針を改定し、令和8年12月25日から運用を始めた。5G（SA方式）のコア網との連携機能を「開放を促進すべき機能」に加え、携帯電話のEメール転送機能とパケット着信機能を外した。接続料算定での固定資産の配賦基準も見直した。意見募集には11件が寄せられ、KDDIは5Gの機能の追加を時期尚早としたが、総務省は事業者間協議を促すため適当だとした。構成例の図は意見を踏まえて修正した。",
+  "reason": "ガイドライン改定の内容と意見募集の結果を示す資料があるため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108702.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108703.pdf",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_content/001108704.pdf",
+      "used": false,
+      "note": "修正箇所表示版。別紙1・2で内容を確認できたため要約には不使用"
+    }
+  ],
+  "processed_at": "2026-12-25T15:10:36+09:00"
+}
