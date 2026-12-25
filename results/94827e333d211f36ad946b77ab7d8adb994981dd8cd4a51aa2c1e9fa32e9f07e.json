@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "94827e333d211f36ad946b77ab7d8adb994981dd8cd4a51aa2c1e9fa32e9f07e",
+  "attempt": 1,
+  "decision": "error",
+  "summary": "",
+  "reason": "報道資料ページは統計局サイト（www.stat.go.jp）への案内のみで統計の数値を含まない。リンク先は実行環境のネットワーク設定で許可されておらず（プロキシ403）、内容を確認できなかった。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_news/s-news/01toukei08_01000360.html",
+      "used": true,
+      "note": "公表の案内のみ"
+    },
+    {
+      "url": "https://www.stat.go.jp/data/cpi/sokuhou/tsuki/index-t.html",
+      "used": false,
+      "note": "ネットワーク設定により接続拒否のため未取得"
+    }
+  ],
+  "processed_at": "2026-12-25T09:09:29+09:00"
+}
