@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "3b3da7b8cd08e3d436393206c3c46aa25505daeff5a6d28b856792d0f483311a",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "デジタル庁が運営するマイナポータルで不正アクセスが検知され、一部機能が停止されている。総務省所管の手続きでは、マイナポータルを通じたオンラインでの転出届の提出ができなくなっている。停止までの間にマイナポータルで提出した転出届は受理されていない可能性があるが、転入届の提出は通常どおり行える。転出届は市区町村独自のオンラインシステムや郵送でも提出できるため、住んでいる市区町村への問い合わせを呼びかけている。",
+  "reason": "PDF等の添付資料は無いが、マイナポータルの一部機能停止による転出・転入手続への影響と代替手段が、ページと案内先ページに示されており、市民にとって実質的な情報を含むため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_kyotsuu/important/kinkyu02_000691.html",
+      "used": true,
+      "note": ""
+    },
+    {
+      "url": "https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/gaiyou.html",
+      "used": true,
+      "note": "転出・転入手続への影響の案内先ページ"
+    }
+  ],
+  "processed_at": "2026-12-25T18:09:20+09:00"
+}
