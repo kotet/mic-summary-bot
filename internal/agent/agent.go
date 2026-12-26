@@ -4,7 +4,7 @@
 //
 //  1. 同期: キューブランチを pull --rebase する
 //  2. 結果取込: results/*.json を検証して DB に反映し、対応するキューと結果のファイルを削除する
-//  3. 投稿: 投稿待ちのアイテムを Mastodon に投稿する
+//  3. 投稿: 投稿待ちのアイテムのうち最も古い1件を Mastodon に投稿する
 //  4. RSS取得: 新着を DB に登録する
 //  5. 投入: 新着と再投入時刻を過ぎたアイテムをキューに書き出す（DB とキューファイルのずれも直す）
 //  6. 監視: 長時間結果が来ないアイテムを警告する
@@ -201,7 +201,10 @@ func (a *Agent) retryOrFail(ctx context.Context, item *store.Item, reason string
 	return a.Store.MarkAwaitingRetry(ctx, item.ID, reason, next, now)
 }
 
-// postReady は投稿待ちのアイテムを投稿します。
+// postReady は投稿待ちのアイテムのうち、公開日時が最も古い1件を投稿します。
+// まとめて投稿してタイムラインを埋めないよう、1サイクルで Mastodon に送るのは成否を問わず1件だけで、
+// 残りは次のサイクル以降に1件ずつ投稿します。
+// 本文を組み立てられないアイテムは Mastodon に送らずに failed とするため1件に数えず、次のアイテムに進みます。
 func (a *Agent) postReady(ctx context.Context, now time.Time) error {
 	items, err := a.Store.ListByStatus(ctx, store.StatusReadyToPost)
 	if err != nil {
@@ -231,13 +234,10 @@ func (a *Agent) postReady(ctx context.Context, now time.Time) error {
 			}
 			if n >= mc.MaxPostAttempts {
 				log.Error("投稿の失敗が上限に達したため、このアイテムは投稿しません", "error", err, "post_attempts", n)
-				if err := a.Store.MarkFailed(ctx, item.ID, "投稿失敗: "+err.Error(), now); err != nil {
-					return err
-				}
-				continue
+				return a.Store.MarkFailed(ctx, item.ID, "投稿失敗: "+err.Error(), now)
 			}
 			log.Warn("投稿に失敗しました。次のサイクルで再試行します", "error", err, "post_attempts", n)
-			continue
+			return nil
 		}
 		log.Info("投稿しました", "title", item.Title, "status_id", statusID)
 		// 投稿は済んでいるため、終了シグナルでキャンセルされても記録は完了させる。
@@ -246,6 +246,7 @@ func (a *Agent) postReady(ctx context.Context, now time.Time) error {
 			log.Error("投稿済みであることを記録できません。再投稿される可能性があります", "error", err, "status_id", statusID)
 			return err
 		}
+		return nil
 	}
 	return nil
 }

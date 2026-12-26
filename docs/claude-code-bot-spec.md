@@ -172,7 +172,7 @@ claude/mic-queue
 0. 後始末   : 前回のサイクルが途中で止まって未コミットの変更があればコミットする（pull --rebase のため）
 1. 同期     : git pull --rebase（キューブランチ）。通信の失敗などでは手元の状態のまま続行する。rebase が競合した場合は未 push のローカルコミットを破棄してリモートに合わせ、ERROR ログを出して続行する（DB を正としてファイルは後の手順で整えられる）
 2. 結果取込 : results/*.json を読み、検証して DB に反映（5.4）
-3. 投稿     : status=ready_to_post のアイテムを投稿（5.5）
+3. 投稿     : status=ready_to_post のアイテムのうち最も古い1件を投稿（5.5）
 4. RSS取得  : 新着を DB に登録（5.3）
 5. 投入     : status=new のアイテムと、再投入時刻を過ぎた awaiting_retry のアイテムをキューに書き出す
 6. 監視     : queued のまま queue.stale_hours を超えたアイテムを WARN ログに出す
@@ -235,6 +235,7 @@ claude/mic-queue
 
 * **文字数調整**：Mastodon のURLは23文字として数える仕様に合わせて本文の長さを計算し、`mastodon.max_characters`（既定500）を超える場合は `summary` の末尾を切り詰めて「…」を付ける。要約を省いても収まらない場合は要約を省いてタイトルを切り詰め、リンクとフッターだけで超える場合は `failed` とする。
 * **無害化**：`summary` と `title` に含まれる `@` は全角の `＠` に置き換え、意図しないメンションを防ぐ。要約は外部資料をもとに生成されるため、信頼できない文字列として扱う。
+* **1サイクル1件**：まとめて投稿してタイムラインを埋めないよう、1サイクルで Mastodon に投稿を試みるのは `ready_to_post` のうち公開日時が最も古い1件だけとする（成否を問わない）。残りは次のサイクル以降に1件ずつ投稿する。本文を組み立てられず `failed` としたアイテムは Mastodon に送らないため1件に数えず、次のアイテムに進む。
 * 公開範囲は `mastodon.visibility`（既定 `unlisted`）、言語は `ja` とする。
 * 投稿に成功したら `status=posted` とし、投稿IDを保存する。
 * 投稿に失敗した場合は `post_attempts` を増やして `ready_to_post` のまま次のサイクルで再試行する。`mastodon.max_post_attempts`（既定3）に達したら `failed` とする。

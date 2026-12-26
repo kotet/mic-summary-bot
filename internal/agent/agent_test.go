@@ -285,6 +285,77 @@ func TestPostFailureRetriesThenFails(t *testing.T) {
 	}
 }
 
+func TestPostsOneItemPerCycle(t *testing.T) {
+	e := newTestEnv(t)
+	seed := newItem("https://www.soumu.go.jp/seed.html", "既存", e.now.Add(-48*time.Hour))
+	a := newItem("https://www.soumu.go.jp/a.html", "A", e.now.Add(-2*time.Hour))
+	b := newItem("https://www.soumu.go.jp/b.html", "B", e.now.Add(-time.Hour))
+	e.feed.items = []feed.Item{seed}
+	e.cycle(t)
+	e.feed.items = []feed.Item{seed, a, b}
+	e.cycle(t)
+
+	e.writeResult(t, queue.Result{ID: b.ID, Attempt: 1, Decision: queue.DecisionSummarize, Summary: "要約B"})
+	e.writeResult(t, queue.Result{ID: a.ID, Attempt: 1, Decision: queue.DecisionSummarize, Summary: "要約A"})
+
+	// 1サイクル目は公開日時の古い a だけを投稿する
+	e.cycle(t)
+	if len(e.poster.texts) != 1 || !strings.Contains(e.poster.texts[0], "要約A") {
+		t.Fatalf("投稿 = %q", e.poster.texts)
+	}
+	if got := e.status(t, b.Link).Status; got != store.StatusReadyToPost {
+		t.Fatalf("b: %s", got)
+	}
+
+	// 2サイクル目で b を投稿する
+	e.cycle(t)
+	if len(e.poster.texts) != 2 || !strings.Contains(e.poster.texts[1], "要約B") {
+		t.Fatalf("投稿 = %q", e.poster.texts)
+	}
+	if got := e.status(t, b.Link).Status; got != store.StatusPosted {
+		t.Fatalf("b: %s", got)
+	}
+}
+
+func TestPostFailureCountsAsTheCyclePost(t *testing.T) {
+	e := newTestEnv(t)
+	e.agent.Config.Mastodon.MaxPostAttempts = 2
+	seed := newItem("https://www.soumu.go.jp/seed.html", "既存", e.now.Add(-48*time.Hour))
+	a := newItem("https://www.soumu.go.jp/a.html", "A", e.now.Add(-2*time.Hour))
+	b := newItem("https://www.soumu.go.jp/b.html", "B", e.now.Add(-time.Hour))
+	e.feed.items = []feed.Item{seed}
+	e.cycle(t)
+	e.feed.items = []feed.Item{seed, a, b}
+	e.cycle(t)
+	e.writeResult(t, queue.Result{ID: a.ID, Attempt: 1, Decision: queue.DecisionSummarize, Summary: "要約A"})
+	e.writeResult(t, queue.Result{ID: b.ID, Attempt: 1, Decision: queue.DecisionSummarize, Summary: "要約B"})
+
+	// 失敗した a で1件と数え、b はこのサイクルでは試行しない
+	e.poster.fail = true
+	e.cycle(t)
+	if got := e.status(t, a.Link); got.Status != store.StatusReadyToPost || got.PostAttempts != 1 {
+		t.Fatalf("a: %+v", got)
+	}
+	if got := e.status(t, b.Link); got.Status != store.StatusReadyToPost || got.PostAttempts != 0 {
+		t.Fatalf("b: %+v", got)
+	}
+
+	// 上限に達して a が failed になったサイクルでも b は試行しない
+	e.cycle(t)
+	if got := e.status(t, a.Link).Status; got != store.StatusFailed {
+		t.Fatalf("a: %s", got)
+	}
+	if got := e.status(t, b.Link); got.Status != store.StatusReadyToPost || got.PostAttempts != 0 {
+		t.Fatalf("b: %+v", got)
+	}
+
+	e.poster.fail = false
+	e.cycle(t)
+	if got := e.status(t, b.Link).Status; got != store.StatusPosted {
+		t.Fatalf("b: %s", got)
+	}
+}
+
 func TestInvalidResultAndReconcile(t *testing.T) {
 	e := newTestEnv(t)
 	seed := newItem("https://www.soumu.go.jp/seed.html", "既存", e.now.Add(-48*time.Hour))
