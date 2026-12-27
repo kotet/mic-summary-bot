@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "b41bd0229f86e2f41b88f597f49c705863b6146a1eac1d0f800d1d44679de371",
+  "attempt": 1,
+  "decision": "skip",
+  "summary": "",
+  "reason": "総務省診療所の非常勤職員（看護師1名）の募集要領のみのページで、配布資料は無い。職員募集に該当し、要約しても情報価値が小さいため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/menu_syokai/saiyou/detail/02kanbo04_04000161.html",
+      "used": true,
+      "note": "募集ページ本文のみ。添付資料なし"
+    }
+  ],
+  "processed_at": "2026-12-28T06:09:12+09:00"
+}
