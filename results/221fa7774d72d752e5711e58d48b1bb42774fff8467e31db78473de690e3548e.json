@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "221fa7774d72d752e5711e58d48b1bb42774fff8467e31db78473de690e3548e",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "政治団体「民主改革の会」（代表者：階猛氏）が、令和8年12月26日付で政治資金規正法上の政党でなくなった。同法第3条第2項の規定に該当しなくなったためで、総務省が12月28日に公表した。",
+  "reason": "政党でなくなった政治団体の公表という公共性の高い情報を含む資料があるため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109841.pdf",
+      "used": true,
+      "note": ""
+    }
+  ],
+  "processed_at": "2026-12-28T15:09:48+09:00"
+}

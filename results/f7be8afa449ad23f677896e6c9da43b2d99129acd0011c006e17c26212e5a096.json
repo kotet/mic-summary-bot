@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "f7be8afa449ad23f677896e6c9da43b2d99129acd0011c006e17c26212e5a096",
+  "attempt": 1,
+  "decision": "summarize",
+  "summary": "政党「中道改革連合」の代表者が、渡辺創氏から小川淳也氏に変わった。異動年月日は令和8年12月28日で、政治資金規正法に基づく届出を受けて同日公表された。",
+  "reason": "政党の代表者変更という公共性の高い情報を含む資料があるため。",
+  "sources": [
+    {
+      "url": "https://www.soumu.go.jp/main_content/001109740.pdf",
+      "used": true,
+      "note": ""
+    }
+  ],
+  "processed_at": "2026-12-28T15:09:48+09:00"
+}
